@@ -4,188 +4,510 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>Interactive Calendar</title>
   <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
     .itemcontener {
       display: flex;
-      width: 100%;
-    }
-    .asd {
-      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
       justify-content: center;
-      align-items: center;
-    }
-
-    .itemcontener div {
-      flex: 1;
-      padding: 10px
-    }
-
-    .moveTo {
-      position: relative;
-      left: 0px !important;
-      top: 0px !important;
-    }
-
-    .small {
-      scale: 0.065;
-    }
-
-    .hide {
-      opacity: 0;
-    }
-
-    .transitionGo {
-      transition: all;
-      transition: 1000ms;
-    }
-
-    .content {
-      font-size: 200px;
-      margin: 0;
-      padding: 150px 150px;
     }
 
     .item {
-      background-color: gray;
-      height: 100%;
-      width: 100%;
-      border-radius: 10px;
-      box-shadow: none;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
       border: none;
-      height: 50px;
-      width: 125px;
+      border-radius: 12px;
+      padding: 15px 25px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      min-width: 120px;
+      flex: 1 1 calc(25% - 10px);
+      max-width: 150px;
+    }
+
+    .item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+
+    .item:active {
+      transform: translateY(0);
+    }
+
+    .item:focus {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    #thething {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 900px;
+      height: auto;
+      max-height: 90vh;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    #thething.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .calendar-container {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 30px;
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      gap: 15px;
+    }
+
+    .calendar-header h2 {
+      font-size: 32px;
+      color: #667eea;
+      flex-grow: 1;
+      text-align: center;
+    }
+
+    .nav-button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .nav-button:focus {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    .close-button {
+      background: #ef4444;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .close-button:hover {
+      background: #dc2626;
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .weekday {
+      text-align: center;
+      font-weight: 600;
+      color: #667eea;
+      padding: 10px;
+      font-size: 14px;
+    }
+
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: white;
+      color: #374151;
+    }
+
+    .calendar-day:hover {
+      border-color: #667eea;
+      background: #f3f4f6;
+      transform: scale(1.05);
+    }
+
+    .calendar-day.empty {
+      border: none;
+      cursor: default;
+      background: transparent;
+    }
+
+    .calendar-day.empty:hover {
+      transform: none;
+    }
+
+    .calendar-day.today {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-color: #667eea;
+      font-weight: 700;
+    }
+
+    .calendar-day.selected {
+      background: #fbbf24;
+      color: #78350f;
+      border-color: #f59e0b;
+      font-weight: 700;
+    }
+
+    .calendar-day:focus {
+      outline: 3px solid #fbbf24;
+      outline-offset: 2px;
+      z-index: 1;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(5px);
+      z-index: 999;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    @media (max-width: 768px) {
+      .item {
+        flex: 1 1 calc(33.333% - 10px);
+        min-width: 100px;
+        padding: 12px 15px;
+        font-size: 14px;
+      }
+
+      .calendar-header h2 {
+        font-size: 24px;
+      }
+
+      .calendar-container {
+        padding: 20px;
+      }
+
+      .calendar-day {
+        font-size: 14px;
+      }
+
+      .weekday {
+        font-size: 12px;
+        padding: 8px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .item {
+        flex: 1 1 calc(50% - 10px);
+      }
+
+      .calendar-header h2 {
+        font-size: 20px;
+      }
+
+      .nav-button {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+      }
     }
   </style>
 </head>
 
 <body>
-  <div id="thething" class=" hide small" style="height: 800px; width: 100%;position: relative;">
-    <div class="asd" style=" background-color: gray; height: 100%; width: 100%;border-radius: 100px;">
-      <h1 id="content" class="content">HEY</h1>
+  <div id="overlay" class="overlay"></div>
+
+  <div id="thething">
+    <div class="calendar-container">
+      <div class="calendar-header">
+        <button type="button" class="nav-button" id="prevMonth" aria-label="Previous month">‹</button>
+        <h2 id="calendarTitle">January 2025</h2>
+        <button type="button" class="nav-button" id="nextMonth" aria-label="Next month">›</button>
+        <button type="button" class="nav-button close-button" id="closeCalendar" aria-label="Close calendar">×</button>
+      </div>
+
+      <div class="calendar-weekdays">
+        <div class="weekday">Sun</div>
+        <div class="weekday">Mon</div>
+        <div class="weekday">Tue</div>
+        <div class="weekday">Wed</div>
+        <div class="weekday">Thu</div>
+        <div class="weekday">Fri</div>
+        <div class="weekday">Sat</div>
+      </div>
+
+      <div id="calendarDays" class="calendar-days"></div>
     </div>
-    <!-- <div style=" background-color: gray; height: 100%; width: 100%;border-radius: 100px;">
-      <h1 style="padding: 100px;">ASDASD</h1>
-      <h1 style="padding: 100px;">ASDASD</h1>
-    </div> -->
   </div>
+
   <div class="itemcontener">
     <div>
-      <button type="button" class="item">
+      <button type="button" class="item" data-month="0">
         January
       </button>
     </div>
     <div>
-      <button type="button" class="item">
+      <button type="button" class="item" data-month="1">
         February
       </button>
     </div>
     <div>
-      <button type="button" class="item">
+      <button type="button" class="item" data-month="2">
         March
       </button>
     </div>
     <div>
-      <button type="button" class="item">
+      <button type="button" class="item" data-month="3">
         April
       </button>
     </div>
     <div>
-      <button type="button" class="item">
+      <button type="button" class="item" data-month="4">
         May
       </button>
     </div>
     <div>
-      <button type="button" class="item">
+      <button type="button" class="item" data-month="5">
         June
       </button>
     </div>
     <div>
-      <button type="button" class="item">
-        XXXX
+      <button type="button" class="item" data-month="6">
+        July
       </button>
     </div>
     <div>
-      <button type="button" class="item">
-        XXXX
+      <button type="button" class="item" data-month="7">
+        August
       </button>
     </div>
     <div>
-      <button type="button" class="item">
-        XXXX
+      <button type="button" class="item" data-month="8">
+        September
       </button>
     </div>
     <div>
-      <button type="button" class="item">
-        XXXX
+      <button type="button" class="item" data-month="9">
+        October
       </button>
     </div>
     <div>
-      <button type="button" class="item">
-        XXXX
+      <button type="button" class="item" data-month="10">
+        November
       </button>
     </div>
     <div>
-      <button type="button" class="item">
-        XXXX
+      <button type="button" class="item" data-month="11">
+        December
       </button>
     </div>
   </div>
+
   <script>
     (function () {
       var items = document.querySelectorAll(".item");
-      var content = document.getElementById("content");
       var thething = document.getElementById("thething");
+      var overlay = document.getElementById("overlay");
+      var calendarTitle = document.getElementById("calendarTitle");
+      var calendarDays = document.getElementById("calendarDays");
+      var closeButton = document.getElementById("closeCalendar");
+      var prevButton = document.getElementById("prevMonth");
+      var nextButton = document.getElementById("nextMonth");
 
-      for (i = 0; i < items.length; i++) {
-        items[i].addEventListener('click', function () {
-          thething.classList.add("hide");
-          thething.classList.add("small");
-          thething.classList.remove("moveTo");
-          thething.classList.remove("transitionGo");
-          content.innerHTML = this.innerHTML; // change text
+      var currentDate = new Date();
+      var selectedMonth = currentDate.getMonth();
+      var selectedYear = currentDate.getFullYear();
+      var selectedDay = null;
 
-          monthPosition = getPos(this); // get position of this
-          console.log("thething.offsetWidth");
-          console.log(thething.offsetWidth);
-          console.log("thething.offsetLeft");
-          console.log(thething.offsetLeft);
-          console.log("monthPosition.x");
-          console.log(monthPosition.x);
-          console.log("monthPosition.y");
-          console.log(monthPosition.y);
+      var monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
 
-          // console.log("Desired left");
-          // console.log(-((thething.offsetWidth / 2)- monthPosition.x) + "px");
-          console.log("Desired top");
-          console.log(((thething.offsetHeight - 100)));
+      function getDaysInMonth(month, year) {
+        return new Date(year, month + 1, 0).getDate();
+      }
 
-          // monthPosition = getPos(this); // get position of this
+      function getFirstDayOfMonth(month, year) {
+        return new Date(year, month, 1).getDay();
+      }
 
-          thething.style.top = ((thething.offsetHeight / 2)+35) + "px"
-          thething.style.left = -((thething.offsetWidth / 2) - monthPosition.x-55) + "px"
-          // thething.style.left = "-500px";
-          // thething.style.top = (monthPosition.y - thething.style.top) + "px";
+      function isToday(day, month, year) {
+        var today = new Date();
+        return day === today.getDate() &&
+               month === today.getMonth() &&
+               year === today.getFullYear();
+      }
 
-          // START THE ANIMATION
-          setTimeout(() => {
-            thething.classList.add("transitionGo");
-            thething.classList.remove("hide");
-            thething.classList.remove("small");
-            thething.classList.add("moveTo");
-          }, "100");
+      function renderCalendar(month, year) {
+        var daysInMonth = getDaysInMonth(month, year);
+        var firstDay = getFirstDayOfMonth(month, year);
 
+        calendarTitle.textContent = monthNames[month] + " " + year;
+        calendarDays.innerHTML = "";
+
+        // Add empty cells for days before the first day of the month
+        for (var i = 0; i < firstDay; i++) {
+          var emptyDiv = document.createElement("div");
+          emptyDiv.className = "calendar-day empty";
+          calendarDays.appendChild(emptyDiv);
+        }
+
+        // Add all days of the month
+        for (var day = 1; day <= daysInMonth; day++) {
+          var dayDiv = document.createElement("div");
+          dayDiv.className = "calendar-day";
+          dayDiv.textContent = day;
+          dayDiv.setAttribute("data-day", day);
+          dayDiv.setAttribute("role", "button");
+          dayDiv.setAttribute("tabindex", "0");
+          dayDiv.setAttribute("aria-label", monthNames[month] + " " + day + ", " + year);
+
+          if (isToday(day, month, year)) {
+            dayDiv.classList.add("today");
+          }
+
+          if (selectedDay === day && selectedMonth === month && selectedYear === year) {
+            dayDiv.classList.add("selected");
+          }
+
+          dayDiv.addEventListener("click", function() {
+            var prevSelected = calendarDays.querySelector(".selected");
+            if (prevSelected) {
+              prevSelected.classList.remove("selected");
+            }
+            this.classList.add("selected");
+            selectedDay = parseInt(this.getAttribute("data-day"));
+          });
+
+          // Keyboard support for day selection
+          dayDiv.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              this.click();
+            }
+          });
+
+          calendarDays.appendChild(dayDiv);
+        }
+      }
+
+      function showCalendar() {
+        thething.classList.add("show");
+        overlay.classList.add("show");
+        document.body.style.overflow = "hidden";
+      }
+
+      function hideCalendar() {
+        thething.classList.remove("show");
+        overlay.classList.remove("show");
+        document.body.style.overflow = "";
+      }
+
+      // Month button click handlers
+      for (var i = 0; i < items.length; i++) {
+        items[i].addEventListener("click", function() {
+          selectedMonth = parseInt(this.getAttribute("data-month"));
+          selectedYear = currentDate.getFullYear();
+          renderCalendar(selectedMonth, selectedYear);
+          showCalendar();
         });
       }
-    })();
 
-    function getPos (el) {
-      // yay readability
-      for (var lx = 0, ly = 0;
-        el != null;
-        lx += el.offsetLeft, ly += el.offsetTop, el = el.offsetParent);
-      return { x: lx, y: ly };
-    }
+      // Close button
+      closeButton.addEventListener("click", hideCalendar);
+
+      // Overlay click to close
+      overlay.addEventListener("click", hideCalendar);
+
+      // Previous month button
+      prevButton.addEventListener("click", function() {
+        selectedMonth--;
+        if (selectedMonth < 0) {
+          selectedMonth = 11;
+          selectedYear--;
+        }
+        renderCalendar(selectedMonth, selectedYear);
+      });
+
+      // Next month button
+      nextButton.addEventListener("click", function() {
+        selectedMonth++;
+        if (selectedMonth > 11) {
+          selectedMonth = 0;
+          selectedYear++;
+        }
+        renderCalendar(selectedMonth, selectedYear);
+      });
+
+      // Keyboard navigation
+      document.addEventListener("keydown", function(e) {
+        if (thething.classList.contains("show") && e.key === "Escape") {
+          hideCalendar();
+        }
+      });
+    })();
   </script>
 </body>
 
